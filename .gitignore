@@ -1,0 +1,13 @@
+Backend/
+Requirements.pdf
+node_modules/
+dist/
+.env*
+*.jks
+*.keystore
+*.sqlite
+*.log
+.dart_tool/
+build/
+*.iml
+.idea/
