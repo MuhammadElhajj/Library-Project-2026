@@ -1,20 +1,11 @@
 // عرض الكتب والتصنيفات وتحديث القوائم بعد نجاح العملية
 import React, { useEffect, useState } from "react";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  Eye,
-  RefreshCw,
-  LibraryBig,
-  Layers,
-  BookOpen,
-} from "lucide-react";
+import { Plus, RefreshCw, LibraryBig, Layers, BookOpen } from "lucide-react";
 import Editor from "../components/Editor";
 import Modal from "../components/Modal";
 import { api } from "../services/api";
-import * as sample from "../config/demo";
-export default function Library({ t, demo }) {
+import LibraryTable from "../components/LibraryTable";
+export default function Library({ t }) {
   const [books, setBooks] = useState([]),
     [cats, setCats] = useState([]),
     [category, switchTab] = useState(false),
@@ -23,13 +14,12 @@ export default function Library({ t, demo }) {
     [modal, open] = useState(null),
     [error, warn] = useState(""),
     [busy, wait] = useState(false);
+  // نجلب القائمتين معاً لربط كل كتاب باسم التصنيف
   async function load() {
     wait(true);
     warn("");
     try {
-      const [b, c] = demo
-        ? [sample.books, sample.categories]
-        : await Promise.all([api("/books"), api("/categories")]);
+      const [b, c] = await Promise.all([api("/books"), api("/categories")]);
       setBooks(b);
       setCats(c);
     } catch (e) {
@@ -42,6 +32,7 @@ export default function Library({ t, demo }) {
     load();
   }, []);
   const name = (b) => cats.find((c) => c.id === b.category_id)?.name;
+  // تطبيق البحث والتصنيف على القائمة المحملة
   const rows = (category ? cats : books).filter(
     (b) =>
       (category || !id || String(b.category_id) === id) &&
@@ -59,9 +50,10 @@ export default function Library({ t, demo }) {
       warn("");
     }
   };
+  // نحدث الجدول من الخادم بعد قبول التعديل
   async function submit(e) {
     e.preventDefault();
-    if (demo || busy) return;
+    if (busy) return;
     wait(true);
     warn("");
     try {
@@ -152,60 +144,7 @@ export default function Library({ t, demo }) {
       </section>
       {!modal && <strong>{error}</strong>}
       <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              {[
-                title,
-                ...(category
-                  ? [t("عدد الكتب", "Books")]
-                  : [
-                      t("المؤلف", "Author"),
-                      t("التصنيف", "Category"),
-                      t("الكمية", "Quantity"),
-                      t("السعر", "Price"),
-                    ]),
-                t("الإجراءات", "Actions"),
-              ].map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((b) => (
-              <tr key={b.id}>
-                <td>{b.title || b.name}</td>
-                {category ? (
-                  <td>{qty(b)}</td>
-                ) : (
-                  <>
-                    <td>{b.author}</td>
-                    <td>{name(b)}</td>
-                    <td>{b.quantity}</td>
-                    <td>{Number(b.price).toFixed(2)}</td>
-                  </>
-                )}
-                <td>
-                  <div className="tools">
-                    {[
-                      [Eye, "view", t("تفاصيل", "Details")],
-                      [Pencil, "edit", t("تعديل", "Edit")],
-                      [Trash2, "delete", t("حذف", "Delete")],
-                    ].map(([Icon, mode, label]) => (
-                      <button
-                        title={label}
-                        key={mode}
-                        onClick={() => open({ mode, item: b })}
-                      >
-                        <Icon />
-                      </button>
-                    ))}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <LibraryTable {...{ rows, title, category, qty, name, t, open }} />
         {!rows.length && <p>{busy ? "…" : t("لا توجد نتائج", "No results")}</p>}
       </div>
       {modal && (
@@ -233,7 +172,7 @@ export default function Library({ t, demo }) {
                   {qty(item)}
                 </strong>
               )}
-              <button disabled={busy || demo}>
+              <button disabled={busy}>
                 {t("حذف نهائي", "Delete permanently")}
               </button>
             </form>
@@ -248,12 +187,12 @@ export default function Library({ t, demo }) {
                     item.author,
                     name(item),
                     item.quantity,
-                    item.price,
+                    Number(item.price).toFixed(2) + " L.S",
                     item.description,
                   ].join(" · ")}
             </p>
           ) : (
-            <Editor {...{ item, category, cats, submit, t, busy, demo }} />
+            <Editor {...{ item, category, cats, submit, t, busy }} />
           )}
           <strong>{error}</strong>
         </Modal>

@@ -1,10 +1,11 @@
-// دخول المسؤول أو معاينة منفصلة للقراءة فقط
+// فحص دور الحساب قبل فتح شاشة الإدارة
 import React, { useState } from "react";
-import { LibraryBig, Phone, Lock, Eye } from "lucide-react";
+import { LibraryBig, Phone, Lock } from "lucide-react";
 import { api } from "../services/api";
 export default function Login({ t, start }) {
   const [error, set] = useState(""),
     [busy, wait] = useState(false);
+  // لا نخزن التوكن إلا بعد التحقق من الحساب
   async function login(e) {
     e.preventDefault();
     wait(true);
@@ -42,14 +43,6 @@ export default function Login({ t, start }) {
       <strong>{error}</strong>
       <button className="primary" disabled={busy}>
         {t("تسجيل الدخول", "Sign in")}
-      </button>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => start({ demo: true })}
-      >
-        <Eye />
-        {t("معاينة ببيانات تجريبية", "Preview sample data")}
       </button>
     </form>
   );

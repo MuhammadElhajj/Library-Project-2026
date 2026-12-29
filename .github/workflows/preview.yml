@@ -34,4 +34,4 @@ jobs:
           "$SIGNER" verify --verbose app-debug.apk
           mv app-debug.apk Library-Preview.apk
           sha256sum Library-Preview.apk > SHA256.txt
-          gh release create "preview-$RUN_ID" --target "$(jq -r .head_sha run.json)" --prerelease --title "رِفّ • Android preview" --notes "نسخة اختبار. اختر دخول كزائر لمعاينة البيانات التجريبية، ولا تستخدم بيانات حقيقية." Library-Preview.apk SHA256.txt
+          gh release create "preview-$RUN_ID" --target "$(jq -r .head_sha run.json)" --prerelease --title "Borrow Me • Android" --notes "اضبط عنوان المكتبة من إعدادات الدخول قبل التصفح. تتطلب هذه النسخة اتصالاً بخادم Laravel." Library-Preview.apk SHA256.txt

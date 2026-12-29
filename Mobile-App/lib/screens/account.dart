@@ -10,7 +10,7 @@ class Account extends StatelessWidget {
   const Account(this.user, this.language, this.exit, {super.key});
   @override
   Widget build(BuildContext context) {
-    final demo = user['demo'] == true;
+    final guest = user['guest'] == true;
     return ListView(padding: const EdgeInsets.all(20), children: [
       ListTile(
           contentPadding: EdgeInsets.zero,
@@ -21,7 +21,7 @@ class Account extends StatelessWidget {
           title: Text(user['name'] ?? t('زائر', 'Guest'),
               style:
                   const TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
-          subtitle: Text(user['phone'] ?? t('بيانات تجريبية', 'Sample data'))),
+          subtitle: guest ? null : Text(user['phone'])),
       Container(
           margin: const EdgeInsets.symmetric(vertical: 24),
           padding: const EdgeInsets.all(16),
@@ -33,7 +33,9 @@ class Account extends StatelessWidget {
             const SizedBox(width: 10),
             Text(t('الرصيد', 'Balance')),
             const Spacer(),
-            Text(demo ? '—' : user['wallet_balance'].toString())
+            Text(guest
+                ? '—'
+                : priceLabel(num.parse(user['wallet_balance'].toString())))
           ])),
       Text(t('تفضيلاتي', 'Preferences'),
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
@@ -44,9 +46,7 @@ class Account extends StatelessWidget {
           language),
       Option(
           Icons.logout,
-          demo
-              ? t('إنهاء المعاينة', 'End preview')
-              : t('تسجيل الخروج', 'Sign out'),
+          guest ? t('تسجيل الدخول', 'Sign in') : t('تسجيل الخروج', 'Sign out'),
           t('العودة إلى صفحة الدخول', 'Return to sign in'),
           exit)
     ]);

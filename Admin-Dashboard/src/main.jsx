@@ -34,13 +34,13 @@ function App() {
         .catch(() => sessionStorage.removeItem("token"))
         .finally(() => wait(false));
   }, []);
+  // إنهاء الجلسة المحلية حتى عند تعذر الوصول إلى الخادم
   async function exit() {
-    if (!user.demo)
-      try {
-        await api("/logout", "POST");
-      } catch {
-        alert(t("تعذر تأكيد الخروج على الخادم", "Server logout unconfirmed"));
-      }
+    try {
+      await api("/logout", "POST");
+    } catch {
+      alert(t("تعذر تأكيد الخروج على الخادم", "Server logout unconfirmed"));
+    }
     sessionStorage.removeItem("token");
     start(null);
     select(false);
@@ -50,7 +50,7 @@ function App() {
       <nav>
         <b>
           <LibraryBig />
-          {t("رِفّ", "Riff")}
+          Borrow Me
         </b>
         {user && (
           <>
@@ -86,21 +86,7 @@ function App() {
       ) : !user ? (
         <Login {...{ t, start }} />
       ) : (
-        <main>
-          {user.demo && (
-            <small>
-              {t(
-                "معاينة فقط · بيانات تجريبية",
-                "Read-only preview · sample data",
-              )}
-            </small>
-          )}
-          {orders ? (
-            <Orders t={t} demo={user.demo} />
-          ) : (
-            <Library t={t} demo={user.demo} />
-          )}
-        </main>
+        <main>{orders ? <Orders t={t} /> : <Library t={t} />}</main>
       )}
     </>
   );

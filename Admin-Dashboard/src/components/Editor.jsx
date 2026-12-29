@@ -1,14 +1,6 @@
 // حقول الكتاب والتصنيف حسب قواعد التحقق في Laravel
 import React from "react";
-export default function Editor({
-  item,
-  category,
-  cats,
-  submit,
-  t,
-  busy,
-  demo,
-}) {
+export default function Editor({ item, category, cats, submit, t, busy }) {
   const field = (key, label, type = "text") => (
     <label>
       {label}
@@ -56,8 +48,8 @@ export default function Editor({
           </label>
         </>
       )}
-      <button className="primary" disabled={busy || demo}>
-        {demo ? t("معاينة دون حفظ", "Preview only") : t("حفظ", "Save")}
+      <button className="primary" disabled={busy}>
+        {t("حفظ", "Save")}
       </button>
     </form>
   );

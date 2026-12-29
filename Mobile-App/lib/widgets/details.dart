@@ -25,7 +25,7 @@ Future<int?> details(BuildContext context, Book b, int current) {
                     Text(b.description),
                     const Divider(height: 36),
                     Row(children: [
-                      Text(b.price.toStringAsFixed(2)),
+                      Text(priceLabel(b.price)),
                       const Spacer(),
                       IconButton(
                           onPressed:

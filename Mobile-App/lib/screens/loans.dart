@@ -7,10 +7,10 @@ import '../models/book.dart';
 class Loans extends StatelessWidget {
   final Map<int, Selection> cart;
   final VoidCallback update;
-  final bool demo;
-  const Loans(this.cart, this.update, this.demo, {super.key});
+  const Loans(this.cart, this.update, {super.key});
   @override
   Widget build(BuildContext context) {
+    // حساب مجموع سعر كل كتاب مضروباً بعدد النسخ
     final total =
         cart.values.fold<double>(0, (sum, s) => sum + s.book.price * s.count);
     return DefaultTabController(
@@ -30,7 +30,7 @@ class Loans extends StatelessWidget {
                 ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(s.book.title),
-                    subtitle: Text((s.book.price * s.count).toStringAsFixed(2)),
+                    subtitle: Text(priceLabel(s.book.price * s.count)),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(
                           onPressed: () {
@@ -82,7 +82,7 @@ class Loans extends StatelessWidget {
                         prefixIcon: const Icon(Icons.payments_outlined),
                         hintText: t('معلومات الدفع', 'Payment details'))),
                 const SizedBox(height: 22),
-                Text(t('المجموع   ', 'Total   ') + total.toStringAsFixed(2),
+                Text(t('المجموع   ', 'Total   ') + priceLabel(total),
                     style: const TextStyle(
                         fontSize: 20, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 18),
@@ -92,20 +92,15 @@ class Loans extends StatelessWidget {
               ],
               const SizedBox(height: 14),
               Text(
-                  t('المسودة مؤقتة. الإرسال والدفع بانتظار استكمال الخادم.',
-                      'Temporary draft. Sending and payment await server support.'),
+                  t('تبقى اختياراتك حتى الخروج. إرسال الطلب والدفع غير متاحين حالياً.',
+                      'Your selections last until sign out. Ordering and payment are unavailable.'),
                   style: const TextStyle(color: muted))
             ]),
-            for (final past in [false, true])
-              Center(
-                  child: Text(demo
-                      ? (past
-                          ? t('مثال تجريبي · عالم صوفي · مستلمة',
-                              'Sample · Sophie’s World · Delivered')
-                          : t('مثال تجريبي · أرض زيكولا · قيد التحضير',
-                              'Sample · Zikola · Preparing'))
-                      : t('عرض الطلبات غير متاح حالياً',
-                          'Order history unavailable')))
+            ...List.generate(
+                2,
+                (_) => Center(
+                    child: Text(t('عرض الطلبات غير متاح حالياً',
+                        'Order history unavailable'))))
           ]))
         ]));
   }

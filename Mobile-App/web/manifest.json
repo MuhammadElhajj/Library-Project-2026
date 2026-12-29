@@ -1,11 +1,11 @@
 {
-    "name": "library_mobile",
-    "short_name": "library_mobile",
+    "name": "Borrow Me",
+    "short_name": "Borrow Me",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0E1422",
+    "theme_color": "#0E1422",
+    "description": "Borrow Me",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

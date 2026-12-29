@@ -15,6 +15,7 @@ class Auth extends StatefulWidget {
 class _Auth extends State<Auth> {
   bool register = false, busy = false, hide = true;
   String name = '', phone = '', password = '', error = '';
+  // إرسال حقول الوضع الحالي فقط والانتقال بعد حفظ الجلسة
   Future<void> submit() async {
     setState(() {
       busy = true;
@@ -29,10 +30,10 @@ class _Auth extends State<Auth> {
       if (mounted) widget.enter(user);
     } catch (e) {
       if (mounted)
-        setState(() => error = e.toString().startsWith('Exception:')
-            ? e.toString().substring(11)
-            : t('تعذر الاتصال. راجع عنوان الخادم.',
-                'Check your server address.'));
+        setState(() => error = e is UserMessage
+            ? e.text
+            : t('تعذر الاتصال بالمكتبة. تحقق من اتصالك وحاول مجدداً.',
+                'Cannot reach the library. Check your connection and try again.'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -105,11 +106,16 @@ class _Auth extends State<Auth> {
                                   child: Icon(Icons.auto_stories_outlined,
                                       size: 43, color: blue)),
                               const SizedBox(height: 12),
-                              Text(t('رِفّ', 'Riff'),
+                              const Text('Borrow Me',
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 32)),
+                              if (!register)
+                                Text(
+                                    t('أهلاً وسهلاً بك مجدداً', 'Welcome back'),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: muted)),
                               const SizedBox(height: 30),
                               if (register) ...[
                                 TextField(
@@ -179,18 +185,11 @@ class _Auth extends State<Auth> {
                               OutlinedButton.icon(
                                   onPressed: busy
                                       ? null
-                                      : () => widget.enter({'demo': true}),
+                                      : () => widget.enter({'guest': true}),
                                   icon: const Icon(Icons.person_outline,
                                       color: blue),
                                   label: Text(
                                       t('دخول كزائر', 'Continue as guest'))),
-                              const SizedBox(height: 10),
-                              Text(
-                                  t('معاينة ببيانات تجريبية دون حساب',
-                                      'Preview sample data without an account'),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                      color: muted, fontSize: 12))
                             ]))))));
   }
 }

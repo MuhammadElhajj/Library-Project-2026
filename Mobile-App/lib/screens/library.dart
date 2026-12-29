@@ -1,6 +1,7 @@
 // الفهرس والتنقل بين المكتبة والاستعارات والحساب
 import 'package:flutter/material.dart';
-import '../config/demo.dart';
+import '../widgets/book_tile.dart';
+import '../services/catalog.dart';
 import '../config/settings.dart';
 import '../services/api.dart';
 import '../theme/colors.dart';
@@ -18,7 +19,7 @@ class Library extends StatefulWidget {
 }
 
 class _Library extends State<Library> {
-  bool get demo => widget.user['demo'] == true;
+  bool get guest => widget.user['guest'] == true;
   List<Book> books = [];
   Map<int, String> cats = {};
   final cart = <int, Selection>{};
@@ -40,21 +41,16 @@ class _Library extends State<Library> {
 
   // تحميل القائمة كاملة والبحث محلياً لأن الخادم يعيد كل النتائج
   Future<void> load() async {
-    if (demo) {
-      books = sample;
-      cats = categories;
-      return;
-    }
     setState(() {
       loading = true;
       failed = false;
     });
     try {
-      final data = await Future.wait(
-          [Api.request('/books'), Api.request('/categories')]);
-      books = [for (final b in data[0]) Book.from(b)];
-      cats = {for (final c in data[1]) c['id'] as int: c['name'] as String};
+      final data = await fetchCatalog();
+      books = data.books;
+      cats = data.categories;
       if (!cats.containsKey(category)) category = 0;
+// عند تحديث المخزون نحذف غير المتاح ونخفض الكميات الزائدة
       cart.removeWhere((id, s) => !books.any((b) => b.id == id && b.qty > 0));
       for (final s in cart.values) {
         s.book = books.firstWhere((b) => b.id == s.book.id);
@@ -68,7 +64,7 @@ class _Library extends State<Library> {
   }
 
   Future<void> exit() async {
-    if (!demo) {
+    if (!guest) {
       try {
         await Api.logout();
       } catch (_) {
@@ -97,13 +93,7 @@ class _Library extends State<Library> {
                     icon: const Icon(Icons.person_outline, color: blue))
                 : null,
             actions: [
-              if (demo)
-                Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Center(
-                        child: Text(t('تجريبي', 'Demo'),
-                            style: const TextStyle(color: muted))))
-              else if (page == 0)
+              if (page == 0)
                 IconButton(
                     icon: const Icon(Icons.refresh),
                     onPressed: loading ? null : load)
@@ -115,11 +105,11 @@ class _Library extends State<Library> {
                     child: page == 2
                         ? Account(widget.user, widget.language, exit)
                         : page == 1
-                            ? Loans(cart, () => setState(() {}), demo)
+                            ? Loans(cart, () => setState(() {}))
                             : catalog()))),
         bottomNavigationBar: NavigationBar(
             backgroundColor: bg,
-            indicatorColor: card,
+            indicatorColor: Colors.transparent,
             selectedIndex: page,
             onDestinationSelected: (i) => setState(() => page = i),
             destinations: [
@@ -143,8 +133,9 @@ class _Library extends State<Library> {
       return Center(
           child: OutlinedButton(
               onPressed: load,
-              child: Text(t(
-                  'تعذر جلب الكتب · إعادة المحاولة', 'Load failed · Retry'))));
+              child: Text(t('تعذر الاتصال بالمكتبة · أعد المحاولة',
+                  'Load failed · Retry'))));
+    // مطابقة البحث مع العنوان والمؤلف والتصنيف معاً
     final visible = books
         .where((b) =>
             (category == 0 || b.category == category) &&
@@ -185,43 +176,15 @@ class _Library extends State<Library> {
               if (visible.isEmpty)
                 Center(child: Text(t('لا توجد كتب', 'No books'))),
               for (final b in visible)
-                Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                        border: Border.all(color: line),
-                        borderRadius: BorderRadius.circular(20)),
-                    child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
-                        leading: const CircleAvatar(
-                            backgroundColor: card,
-                            child: Icon(Icons.menu_book_rounded, color: blue)),
-                        title: Text(b.title,
-                            style: const TextStyle(
-                                fontSize: 17, fontWeight: FontWeight.bold)),
-                        subtitle: Text(
-                            [b.author, cats[b.category] ?? ''].join(' · '),
-                            style: const TextStyle(color: muted)),
-                        trailing: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(b.price.toStringAsFixed(2),
-                                  style: const TextStyle(
-                                      color: Color(0xff91a6ff),
-                                      fontWeight: FontWeight.bold)),
-                              Text(t('المتاح: ', 'Stock: ') + b.qty.toString(),
-                                  style: TextStyle(
-                                      color: b.qty == 0 ? red : muted))
-                            ]),
-                        onTap: () async {
-                          final count =
-                              await details(context, b, cart[b.id]?.count ?? 1);
-                          if (count != null && mounted)
-                            setState(() {
-                              cart[b.id] = Selection(b, count);
-                              page = 1;
-                            });
-                        }))
+                BookTile(b, cats[b.category] ?? '', () async {
+                  final count =
+                      await details(context, b, cart[b.id]?.count ?? 1);
+                  if (count != null && mounted)
+                    setState(() {
+                      cart[b.id] = Selection(b, count);
+                      page = 1;
+                    });
+                })
             ]));
   }
 }

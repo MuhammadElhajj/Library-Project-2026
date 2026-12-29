@@ -11,6 +11,13 @@ const bg = Color(0xff0E1422),
 OutlineInputBorder border(Color c) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: c));
 final theme = ThemeData(
+    // تلوين الوجهة النشطة دون خلفية
+    navigationBarTheme: NavigationBarThemeData(
+        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? blue : muted)),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            color: states.contains(WidgetState.selected) ? blue : muted,
+            fontSize: 13))),
     brightness: Brightness.dark,
     scaffoldBackgroundColor: bg,
     colorScheme: const ColorScheme.dark(

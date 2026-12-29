@@ -35,6 +35,7 @@ class _App extends State<LibraryApp> {
   void language() => setState(() => english = !english);
   @override
   Widget build(BuildContext context) => MaterialApp(
+      title: 'Borrow Me',
       debugShowCheckedModeBanner: false,
       theme: theme,
       locale: Locale(english ? 'en' : 'ar'),
